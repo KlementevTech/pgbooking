@@ -1,29 +1,26 @@
 # PG Booking
 
-Репка для поднятия демо баз:
-* [booking](https://postgrespro.ru/education/demodb)
+[booking](https://postgrespro.ru/education/demodb)
 
 ## Как развернуть
 
 Для работы с сервисом вам необходимо установить [Task](https://taskfile.dev/).
 
-1. Копируем .env
+1. Копируем .env:
+
    ```bash
-   task cp-env
+   task env:copy
    ```
-2. Скачиваем дамп базы
+
+2. Запускаем стенд с тестовой базой Booking:
+
    ```bash
-   task download-dump
+   task up
    ```
-3. Поднимаем контейнеры
-   ```bash
-   task compose-up
-   ```
-4. Накатываем дамп базы
-   ```bash
-   task import-dump
-   ```
-5. При подключении из pgadmin в хостах прописываем postgres - имя контейнера c postgres, имя базы - demo
+
+3. [PgAdmin](http://localhost:5050)
+
+4. При подключении из pgadmin в хостах прописываем postgres - имя контейнера c postgres, имя базы - demo
 
 ## Дополнительная информация
 

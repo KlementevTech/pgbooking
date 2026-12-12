@@ -5,8 +5,11 @@ version: '3'
 dotenv:
   - .env
 
+vars:
+  BOOKING_FILENAME: demo-20250901.sql.gz
+
 tasks:
-  cp-env:
+  env:copy:
     desc: Копирует файл с переменными окружения
     silent: true
     status:
@@ -15,45 +18,51 @@ tasks:
       - cp .env.example .env
       - echo "[OK] Файл .env создан из .env.example"
 
-  compose-up:
+  up:
+    desc: "Запускает стенд с тестовой базой Booking"
+    cmds:
+      - task: dump:download
+      - echo "[OK] Дамп базы скопирован по ссылке {{.BOOKING_LINK}}"
+      - task: compose:up
+      - echo "[OK] Контейнеры подняты"
+      - task: dump:import
+      - echo "[OK] Дамп базы импортирован"
+      - echo "[OK] Демо база Booking успешно развернута"
+
+  compose:up:
     desc: Поднимает базу в docker контейнере
     cmds:
       - docker compose up -d
 
-  compose-stop:
+  compose:stop:
     desc: Останавливает контейнер
     cmds:
       - docker compose stop
 
-  compose-down:
+  compose:down:
     desc: Останавливает и удаляет контейнер
     cmds:
       - docker compose down
 
-  download-dump:
+  dump:download:
     desc: Скачивает дамп тестовой базы bookings
     cmds:
-      - 'wget -O "./postgres/data/{{.BOOKING_FILENAME}}" "{{.BOOKING_LINK}}"'
-
-  import-dump:
+      - 'wget -O "./data/{{.BOOKING_FILENAME}}" "{{.BOOKING_LINK}}"'
+  
+  dump:import:
     desc: Импортирует дамп bookings
     cmds:
       - |
         docker exec -it postgres \
         bash -c "gunzip -c '/var/lib/postgresql/{{.BOOKING_FILENAME}}' | psql -U '{{.POSTGRES_USER}}'"
 
-  conn-psql:
+  psql:connect:
     desc: Подключается к базе через psql
     cmds:
       - |
         docker exec -it postgres bash -c "PGPASSWORD='{{.POSTGRES_PASSWORD}}' psql -U '{{.POSTGRES_USER}}'"
 
-  help:
-    desc: Список доступных команд
-    cmds:
-      - task --list
-
   default:
     cmds:
-      - task: help
-        silent: true
+      - task --list
+      

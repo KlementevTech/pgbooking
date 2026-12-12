@@ -31,5 +31,5 @@ go.work.sum
 # .idea/
 # .vscode/
 
-postgres/data/*
-!postgres/data/.gitkeep
+data/*
+!data/.gitkeep
